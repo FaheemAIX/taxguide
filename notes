@@ -1,0 +1,25 @@
+## Control Flow
+
+When a user asks a question on the website, here is the exact path the data takes through this architecture:
+
+1. api/routes.py receives the HTTP request from the internet. It doesn't know anything about AI. It just knows a web request arrived.
+
+2. It hands the request to models/schemas.py. This acts as a bouncer, checking if the user actually sent a valid text string and not a malicious SQL injection.
+
+3. If valid, the route hands the question to services/rag_engine.py. This is the brain. It connects to ChromaDB, talks to OpenAI using the secure keys from core/config.py, and generates the tax answer.
+
+4. The services layer hands the final answer back to the api layer, which packages it into a web response and sends it back to the frontend.
+
+## Step 7: Production Safeguards (CORS & Error Handling)
+It is excellent that you are independently tweaking the prompt—that is the true art of AI engineering.
+
+Now that the AI brain is successfully returning answers, we must secure the FastAPI application. In an enterprise environment, servers are exposed to two massive risks:
+
+Third-Party Failures: If OpenAI's servers go down or your API key runs out of credit, your Python script will throw an unhandled exception, causing your web server to crash and disconnect all other users.
+
+Cross-Origin Security Blocks (CORS): Browsers have a strict security rule. If you build a frontend website (e.g., a React app on localhost:3000), the browser will physically block it from sending questions to your FastAPI backend (on localhost:8000) unless the backend explicitly grants permission.
+
+## The CORS Preflight: 
+When you eventually build a web frontend, before it sends the TaxQuery JSON to your /api/ask endpoint, the browser secretly sends a tiny HTTP OPTIONS request called a "Preflight". It asks your FastAPI server, "Are you willing to accept a POST request from my IP address?" The CORSMiddleware intercepts this, checks your allow_origins list, and replies, "Yes, you are authorized." If you skip this step, your frontend will fail with a dreaded CORS policy blocked error in the browser console.
+
+The Exception Net: Notice how we catch Exception as e. This is a blanket catch-all. In a true production rollout, a developer will eventually catch specific errors (e.g., except openai.RateLimitError: vs except chromadb.errors.DatabaseError:) to trigger different fallback behaviors, but a master try/except is the absolute minimum requirement to prevent your uvicorn instance from crashing.

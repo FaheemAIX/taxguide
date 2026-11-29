@@ -1,0 +1,16 @@
+.env
+.venv/
+__pycache__/
+
+# Ignore all Jupyter notebooks and checkpoints anywhere in the project
+*.ipynb
+.ipynb_checkpoints/
+
+# notebooks ignore
+taxmate_notebooks/*
+
+# Private knowledge base & local vector data
+data/raw/*
+
+# Keep the empty directories tracked in Git
+!data/raw/.gitkeep

@@ -1,0 +1,14 @@
+openai
+python-dotenv
+pypdf
+pymupdf4llm
+chromadb
+langchain-core
+langchain-text-splitters
+langchain-openai
+langchain-chroma
+langchain-community
+ipykernel
+rank_bm25
+
+fastapi
